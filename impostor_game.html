@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jogo do Impostor</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+
+        .setup-section {
+            margin-bottom: 30px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .input-wrapper {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .input-wrapper label {
+            color: #333;
+            font-weight: bold;
+            font-size: 0.95em;
+        }
+
+        input[type="number"] {
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        button {
+            padding: 12px 24px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: background 0.3s, transform 0.2s;
+            font-weight: bold;
+            width: 100%;
+        }
+
+        button:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+        }
+
+        .btn-danger:hover {
+            background: #c82333;
+        }
+
+        .game-section {
+            display: none;
+        }
+
+        .game-section.active {
+            display: block;
+        }
+
+        .player-input {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .player-number {
+            font-size: 1.2em;
+            color: #667eea;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .player-input input {
+            width: 100%;
+            padding: 15px;
+            font-size: 1.2em;
+            text-align: center;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            transition: border-color 0.3s;
+        }
+
+        .player-input input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .result-section {
+            display: none;
+            text-align: center;
+            padding: 30px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+
+        .result-section.active {
+            display: block;
+        }
+
+        .result-word {
+            font-size: 3em;
+            font-weight: bold;
+            color: #667eea;
+            margin: 20px 0;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            border: 3px solid #667eea;
+        }
+
+        .result-word.impostor {
+            color: #dc3545;
+            border-color: #dc3545;
+        }
+
+        .result-message {
+            font-size: 1.2em;
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        .next-button {
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        .game-info {
+            background: #e7f3ff;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #667eea;
+        }
+
+        .game-info p {
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .game-info strong {
+            color: #667eea;
+        }
+
+        .reset-button {
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        .loading-animation {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            color: #667eea;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .error-message {
+            color: #dc3545;
+            font-size: 0.9em;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- SETUP SECTION -->
+        <div class="setup-section" id="setupSection">
+            <h1>🎭 Jogo do Impostor</h1>
+            <p class="subtitle">Configure o jogo</p>
+
+            <div class="game-info">
+                <p><strong>Como funciona:</strong></p>
+                <p>1. Defina o número de jogadores</p>
+                <p>2. Clique em "Começar Jogo"</p>
+                <p>3. O sistema escolhe uma palavra aleatória</p>
+                <p>4. Cada jogador digita seu número e vê sua palavra</p>
+                <p>5. 1 impostor + resto com a palavra tema</p>
+            </div>
+
+            <div class="input-group">
+                <div class="input-wrapper">
+                    <label for="playerCountInput">Quantos jogadores?</label>
+                    <input type="number" id="playerCountInput" min="2" max="20" value="6" />
+                    <div class="error-message" id="errorMessage"></div>
+                </div>
+            </div>
+
+            <button onclick="startGame()">🎮 Começar Jogo</button>
+        </div>
+
+        <!-- LOADING SECTION -->
+        <div class="loading-animation" id="loadingSection" style="display: none;">
+            <div class="spinner"></div>
+            <p class="loading-text">Sorteando a palavra...</p>
+        </div>
+
+        <!-- GAME SECTION -->
+        <div class="game-section" id="gameSection">
+            <h1>🎭 Jogo do Impostor</h1>
+
+            <div class="game-info">
+                <p>Palavra tema: <strong>🔒 OCULTA</strong></p>
+                <p>Jogadores: <strong id="playerCountDisplay">0/0</strong></p>
+            </div>
+
+            <div class="player-input">
+                <div class="player-number">Jogador <span id="currentPlayerNumber">?</span></div>
+                <p style="color: #666; margin-bottom: 15px;">Digite seu número de jogador:</p>
+                <input type="text" id="playerNumberInput" placeholder="Ex: 1" inputmode="numeric" />
+                <button onclick="revealWord()">Ver Minha Palavra</button>
+            </div>
+
+            <div class="result-section" id="resultSection">
+                <div class="result-message" id="resultMessage"></div>
+                <div class="result-word" id="resultWord"></div>
+                <p style="color: #999; font-size: 0.9em; margin-top: 15px;">⚠️ Esconda a tela do próximo jogador!</p>
+                <button class="next-button" onclick="nextPlayer()">Próximo Jogador</button>
+            </div>
+
+            <button class="btn-danger reset-button" onclick="resetGame()">🔄 Reiniciar Jogo</button>
+        </div>
+    </div>
+
+    <script>
+        // Banco de palavras por categoria
+        const palavras = [
+            // Esportes
+            "FUTEBOL", "BASQUETE", "TÊNIS", "VÔLEI", "NATAÇÃO", "SKATE", "SURFE", "BOXE",
+            // Animais
+            "LEÃO", "GATO", "CACHORRO", "PÁSSARO", "PEIXE", "COBRA", "ELEFANTE", "URSO",
+            // Comida
+            "PIZZA", "HAMBÚRGUER", "SORVETE", "CHOCOLATE", "MAÇÃ", "BOLO", "SUSHI", "FRUTA",
+            // Objetos
+            "BOLA", "LIVRO", "TELEFONE", "COMPUTADOR", "CADEIRA", "MESA", "JANELA", "PORTA",
+            // Profissões
+            "MÉDICO", "PROFESSOR", "ENGENHEIRO", "PILOTO", "CHEF", "ARTISTA", "MÚSICO", "ATOR",
+            // Lugares
+            "PRAIA", "MONTANHA", "FLORESTA", "CIDADE", "DESERTO", "CASTELO", "MUSEU", "PARQUE",
+            // Ações
+            "CORRER", "PULAR", "DANÇAR", "CANTAR", "DESENHAR", "ESCREVER", "COZINHAR", "NADAR",
+            // Sentimentos
+            "FELICIDADE", "TRISTEZA", "RAIVA", "MEDO", "AMOR", "CIÚMES", "ESPERANÇA", "CORAGEM",
+            // Cores
+            "VERMELHO", "AZUL", "VERDE", "AMARELO", "ROXO", "LARANJA", "ROSA", "PRETO",
+            // Tecnologia
+            "INTERNET", "VIDEOGAME", "DRONE", "ROBÔ", "SATÉLITE", "CÂMERA", "TABLET", "SMARTWATCH",
+            // Natureza
+            "ÁRVORE", "FLOR", "RIO", "MONTANHA", "NUVEM", "CHUVA", "NEVE", "ARCO-ÍRIS",
+            // Filmes/Séries
+            "CINEMA", "SUPER-HERÓI", "DRAGÃO", "VAMPIRO", "ZUMBI", "ALIENÍGENA", "FANTASMA", "BRUXA",
+            // Bebidas
+            "CAFÉ", "SUCO", "REFRIGERANTE", "CERVEJA", "VINHO", "CHÁ", "LEITE", "ÁGUA",
+            // Instrumentos
+            "GUITARRA", "PIANO", "BATERIA", "VIOLINO", "FLAUTA", "TROMPETE", "SAXOFONE", "HARPA",
+            // Veículos
+            "CARRO", "BICICLETA", "MOTO", "AVIÃO", "BARCO", "TREM", "ÔNIBUS", "HELICÓPTERO"
+        ];
+
+        let gameState = {
+            themeWord: '',
+            players: {},
+            currentPlayer: 0,
+            totalPlayers: 6,
+            revealed: []
+        };
+
+        function startGame() {
+            const playerCountInput = document.getElementById('playerCountInput').value.trim();
+            const errorMessage = document.getElementById('errorMessage');
+            
+            errorMessage.textContent = '';
+
+            if (!playerCountInput) {
+                errorMessage.textContent = 'Digite o número de jogadores!';
+                return;
+            }
+
+            const playerCount = parseInt(playerCountInput);
+
+            if (isNaN(playerCount) || playerCount < 2 || playerCount > 20) {
+                errorMessage.textContent = 'Digite um número entre 2 e 20!';
+                return;
+            }
+
+            gameState.totalPlayers = playerCount;
+
+            // Mostrar loading
+            document.getElementById('setupSection').style.display = 'none';
+            document.getElementById('loadingSection').style.display = 'block';
+
+            // Simular sorteio com delay para efeito visual
+            setTimeout(() => {
+                // Escolher palavra aleatória
+                gameState.themeWord = palavras[Math.floor(Math.random() * palavras.length)];
+                gameState.players = {};
+                gameState.revealed = [];
+                gameState.currentPlayer = 0;
+
+                // Gerar lista aleatória de jogadores (1 impostor, resto com a palavra)
+                const playerList = Array.from({length: playerCount}, (_, i) => i + 1);
+                const impostorPlayer = playerList[Math.floor(Math.random() * playerList.length)];
+
+                for (let i = 1; i <= playerCount; i++) {
+                    gameState.players[i] = i === impostorPlayer ? 'IMPOSTOR' : gameState.themeWord;
+                }
+
+                // Mudar para seção de jogo
+                document.getElementById('loadingSection').style.display = 'none';
+                document.getElementById('gameSection').classList.add('active');
+                document.getElementById('playerCountDisplay').textContent = `0/${playerCount}`;
+
+                // Preparar para primeiro jogador
+                prepareNextPlayer();
+            }, 1500);
+        }
+
+        function prepareNextPlayer() {
+            gameState.currentPlayer++;
+            
+            if (gameState.currentPlayer > gameState.totalPlayers) {
+                endGame();
+                return;
+            }
+
+            document.getElementById('playerNumberInput').value = '';
+            document.getElementById('resultSection').classList.remove('active');
+            document.getElementById('playerNumberInput').focus();
+            document.getElementById('currentPlayerNumber').textContent = gameState.currentPlayer;
+            document.getElementById('playerCountDisplay').textContent = gameState.revealed.length + '/' + gameState.totalPlayers;
+        }
+
+        function revealWord() {
+            const playerInput = document.getElementById('playerNumberInput').value.trim();
+            
+            if (!playerInput) {
+                alert('Digite um número de jogador!');
+                return;
+            }
+
+            const playerNumber = parseInt(playerInput);
+
+            if (isNaN(playerNumber) || playerNumber < 1 || playerNumber > gameState.totalPlayers) {
+                alert(`Digite um número entre 1 e ${gameState.totalPlayers}!`);
+                return;
+            }
+
+            if (gameState.revealed.includes(playerNumber)) {
+                alert('Este jogador já viu sua palavra!');
+                return;
+            }
+
+            gameState.revealed.push(playerNumber);
+
+            const word = gameState.players[playerNumber];
+            const resultWord = document.getElementById('resultWord');
+            const resultMessage = document.getElementById('resultMessage');
+
+            if (word === 'IMPOSTOR') {
+                resultWord.textContent = '🎭 IMPOSTOR 🎭';
+                resultWord.classList.add('impostor');
+                resultMessage.textContent = 'Você é o IMPOSTOR! Descubra qual é a palavra tema!';
+            } else {
+                resultWord.classList.remove('impostor');
+                resultWord.textContent = word;
+                resultMessage.textContent = 'Você recebeu a palavra tema! Não deixe o impostor descobrir!';
+            }
+
+            document.getElementById('resultSection').classList.add('active');
+            document.getElementById('playerCountDisplay').textContent = gameState.revealed.length + '/' + gameState.totalPlayers;
+        }
+
+        function nextPlayer() {
+            prepareNextPlayer();
+        }
+
+        function endGame() {
+            alert(`Jogo finalizado! Todos os ${gameState.totalPlayers} jogadores viram suas palavras.\n\nAgora vocês podem discutir e votar para descobrir quem é o impostor!`);
+            resetGame();
+        }
+
+        function resetGame() {
+            gameState = {
+                themeWord: '',
+                players: {},
+                currentPlayer: 0,
+                totalPlayers: 6,
+                revealed: []
+            };
+
+            document.getElementById('setupSection').style.display = 'block';
+            document.getElementById('gameSection').classList.remove('active');
+            document.getElementById('loadingSection').style.display = 'none';
+            document.getElementById('playerCountInput').focus();
+        }
+
+        // Permitir Enter para enviar
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('playerCountInput').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') startGame();
+            });
+
+            document.getElementById('playerNumberInput').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') revealWord();
+            });
+        });
+    </script>
+</body>
+</html>
